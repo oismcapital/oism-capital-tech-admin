@@ -24,6 +24,23 @@ export default function Reports() {
     }
   }
 
+  const handleConfirmDeposit = async (transactionId: string) => {
+    if (!confirm('Deseja confirmar este depósito PIX?')) return
+
+    try {
+      await api.confirmDeposit(transactionId)
+      loadTransactions()
+    } catch (error) {
+      alert('Erro ao confirmar depósito')
+    }
+  }
+
+  const extractTransactionId = (metadata: string | undefined): string | null => {
+    if (!metadata) return null
+    const match = metadata.match(/TransactionId:\s*(\S+)/)
+    return match ? match[1] : null
+  }
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'PENDING': return 'bg-yellow-100 text-yellow-800'
@@ -130,6 +147,7 @@ export default function Reports() {
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chave PIX</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data</th>
+                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-gray-200">
@@ -158,6 +176,23 @@ export default function Reports() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                         {formatDate(transaction.createdAt)}
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        {transaction.type === 'DEPOSIT' && transaction.status === 'PENDING' && (
+                          <button
+                            onClick={() => {
+                              const txId = extractTransactionId(transaction.metadata)
+                              if (txId) {
+                                handleConfirmDeposit(txId)
+                              } else {
+                                alert('Não foi possível extrair o ID da transação')
+                              }
+                            }}
+                            className="text-green-600 hover:text-green-900"
+                          >
+                            Confirmar
+                          </button>
+                        )}
                       </td>
                     </tr>
                   ))}

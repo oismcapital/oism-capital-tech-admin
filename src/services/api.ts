@@ -84,3 +84,7 @@ export const registerUser = async (data: RegisterRequest): Promise<User> => {
   const response = await apiClient.post('/api/auth/register', data)
   return response.data
 }
+
+export const confirmDeposit = async (transactionId: string): Promise<void> => {
+  await apiClient.post(`/api/v1/payments/${transactionId}/confirm`)
+}

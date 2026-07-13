@@ -44,6 +44,7 @@ export interface TransactionReport {
   createdAt: string
   processedAt?: string
   failureReason?: string
+  metadata?: string
 }
 
 export interface TransactionFilters {
