@@ -1,10 +1,8 @@
 import { useState, useEffect } from 'react'
-import { useAuth } from '../contexts/AuthContext'
 import * as api from '../services/api'
 import { AdminWithdrawal, WithdrawalFilters } from '../types'
 
 export default function Withdrawals() {
-  const { logout, user } = useAuth()
   const [withdrawals, setWithdrawals] = useState<AdminWithdrawal[]>([])
   const [loading, setLoading] = useState(true)
   const [filters, setFilters] = useState<WithdrawalFilters>({})
@@ -69,23 +67,10 @@ export default function Withdrawals() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <header className="bg-white shadow">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-gray-900">Gestão de Saques</h1>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600">{user?.email}</span>
-            <button
-              onClick={logout}
-              className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700"
-            >
-              Sair
-            </button>
-          </div>
-        </div>
-      </header>
+    <div className="p-8">
+      <h1 className="text-2xl font-bold text-gray-900 mb-6">Gestão de Saques</h1>
 
-      <main className="max-w-7xl mx-auto px-4 py-8">
+      <div className="max-w-7xl">
         <div className="bg-white rounded-lg shadow p-6 mb-6">
           <h2 className="text-lg font-semibold mb-4">Filtros</h2>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -243,7 +228,7 @@ export default function Withdrawals() {
             </div>
           </div>
         )}
-      </main>
+      </div>
     </div>
   )
 }

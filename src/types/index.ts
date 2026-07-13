@@ -31,3 +31,31 @@ export interface WithdrawalFilters {
   startDate?: string
   endDate?: string
 }
+
+export interface TransactionReport {
+  id: number
+  type: 'DEPOSIT' | 'WITHDRAWAL'
+  userId: number
+  userName: string
+  userEmail: string
+  amount: number
+  status: string
+  pixKey?: string
+  createdAt: string
+  processedAt?: string
+  failureReason?: string
+}
+
+export interface TransactionFilters {
+  type?: 'DEPOSIT' | 'WITHDRAWAL' | 'ALL'
+  status?: string
+  startDate?: string
+  endDate?: string
+}
+
+export interface RegisterRequest {
+  nome: string
+  email: string
+  senha: string
+  saldo: number
+}

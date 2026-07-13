@@ -30,11 +30,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const login = async (email: string, password: string) => {
     try {
       const response = await api.login(email, password)
+      console.log('Resposta da API de login:', response)
       setToken(response.accessToken)
       setUser(response.user)
       localStorage.setItem('token', response.accessToken)
       localStorage.setItem('user', JSON.stringify(response.user))
     } catch (error) {
+      console.error('Erro no login (AuthContext):', error)
       throw error
     }
   }

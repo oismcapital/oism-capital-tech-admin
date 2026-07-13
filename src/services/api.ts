@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { AuthResponse, AdminWithdrawal, WithdrawalFilters } from '../types'
+import { AuthResponse, AdminWithdrawal, WithdrawalFilters, TransactionReport, TransactionFilters, User, RegisterRequest } from '../types'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
@@ -24,14 +24,18 @@ apiClient.interceptors.response.use(
     if (error.response?.status === 401) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
-      window.location.href = '/login'
+      // Não redirecionar automaticamente - deixar o erro ser tratado pelo componente
     }
     return Promise.reject(error)
   }
 )
 
 export const login = async (email: string, password: string): Promise<AuthResponse> => {
+  console.log('Enviando requisição de login para:', `${API_BASE_URL}/api/auth/login`)
+  console.log('Payload:', { email, senha: password })
   const response = await apiClient.post('/api/auth/login', { email, senha: password })
+  console.log('Status code:', response.status)
+  console.log('Resposta completa:', response.data)
   return response.data
 }
 
@@ -54,4 +58,29 @@ export const failWithdrawal = async (id: number, reason: string): Promise<void> 
   await apiClient.post(`/api/v1/withdrawals/${id}/fail`, null, {
     params: { reason }
   })
+}
+
+export const getTransactions = async (filters?: TransactionFilters): Promise<TransactionReport[]> => {
+  const params = new URLSearchParams()
+  if (filters?.type) params.append('type', filters.type)
+  if (filters?.status) params.append('status', filters.status)
+  if (filters?.startDate) params.append('startDate', filters.startDate)
+  if (filters?.endDate) params.append('endDate', filters.endDate)
+
+  console.log('Buscando transações com filtros:', filters)
+  console.log('URL completa:', `${API_BASE_URL}/api/v1/admin/reports/transactions?${params.toString()}`)
+  
+  const response = await apiClient.get(`/api/v1/admin/reports/transactions?${params.toString()}`)
+  console.log('Resposta da API de transações:', response.data)
+  return response.data
+}
+
+export const getUsers = async (): Promise<User[]> => {
+  const response = await apiClient.get('/api/users')
+  return response.data
+}
+
+export const registerUser = async (data: RegisterRequest): Promise<User> => {
+  const response = await apiClient.post('/api/auth/register', data)
+  return response.data
 }
